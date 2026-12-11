@@ -42,4 +42,35 @@ class ResumeControllerTest {
         assertEquals(HttpStatus.NOT_FOUND,result.getStatusCode());
         verify(resumes,never()).save(any());
     }
+    @Test void textEditRejectsBinaryAndOversizedInputBeforePersistence() {
+        var resumes=mock(ResumeRepository.class);
+        var users=mock(UserRepository.class);
+        var controller=new ResumeController(mock(ResumeService.class),resumes,users);
+        var auth=new UsernamePasswordAuthenticationToken("alice",null);
+        for (String invalid : java.util.List.of("Java" + (char)0, " ".repeat(100000)+"Java", "   ")) {
+            assertEquals(HttpStatus.BAD_REQUEST,controller.updateText(3L,java.util.Map.of("text",invalid),auth).getStatusCode());
+        }
+        verifyNoInteractions(users,resumes);
+    }
+
+    @Test void textEditLocksOwnerBeforeReadingAndPreservesOriginal() {
+        var resumes=mock(ResumeRepository.class);
+        var users=mock(UserRepository.class);
+        var user=new User();user.setId(42L);
+        var original="Original".getBytes(StandardCharsets.UTF_8);
+        var own=new Resume();own.setId(3L);own.setUserId(42L);own.setFileName("cv.txt");
+        own.setOriginalFile(original);own.setIsPrimary(true);
+        when(users.lockByUsername("alice")).thenReturn(Optional.of(user));
+        when(resumes.findById(3L)).thenReturn(Optional.of(own));
+        var response=new ResumeController(mock(ResumeService.class),resumes,users)
+            .updateText(3L,java.util.Map.of("text","Updated Java"),new UsernamePasswordAuthenticationToken("alice",null));
+        assertEquals(HttpStatus.OK,response.getStatusCode());
+        assertEquals("Updated Java",own.getContentText());
+        assertArrayEquals(original,own.getOriginalFile());
+        assertTrue(own.getIsPrimary());
+        var ordered=inOrder(users,resumes);
+        ordered.verify(users).lockByUsername("alice");
+        ordered.verify(resumes).findById(3L);
+        ordered.verify(resumes).save(own);
+    }
 }

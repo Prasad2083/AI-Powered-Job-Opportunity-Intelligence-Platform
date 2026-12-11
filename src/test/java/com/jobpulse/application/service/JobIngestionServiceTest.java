@@ -32,4 +32,23 @@ class JobIngestionServiceTest {
         when(feeds.fetchReport()).thenReturn(new PublicJobFeedService.FeedBatch(List.of(),Set.of(source.getName()),Map.of()));
         assertEquals(1,service.ingestJobs().archived());assertTrue(existing.getIsArchived());
     }
+    @Test void mockIngestionIsOptInAndRetainsMockProvenance() {
+        var jobs=mock(JobRepository.class);var sources=mock(JobSourceRepository.class);
+        var feeds=mock(PublicJobFeedService.class);var mockBoard=mock(MockJobBoardClient.class);
+        var manager=mock(PlatformTransactionManager.class);when(manager.getTransaction(any())).thenAnswer(call->new SimpleTransactionStatus());
+        var service=new JobIngestionService(mockBoard,jobs,sources,feeds,manager);
+        ReflectionTestUtils.setField(service,"minimumRefreshMs",0L);
+        when(feeds.fetchReport()).thenReturn(new PublicJobFeedService.FeedBatch(List.of(),Set.of(),Map.of()));
+        assertEquals(0,service.ingestJobs().fetched());
+        verifyNoInteractions(mockBoard);
+        var source=JobSource.builder().id(1L).name("MOCK").isEnabled(true).build();
+        var external=new MockJobBoardClient.ExternalJob();external.source="MOCK";external.externalId="mock-1";external.title="SDET";external.company="Fixture";
+        when(mockBoard.fetchJobs()).thenReturn(List.of(external));
+        when(sources.findByName("MOCK")).thenReturn(Optional.of(source));
+        ReflectionTestUtils.setField(service,"includeMock",true);
+        var result=service.ingestJobs();
+        assertEquals(1,result.fetched());assertEquals(1,result.saved());
+        verify(jobs).saveAndFlush(argThat(job -> "MOCK".equals(job.getSource().getName()) && "mock-1".equals(job.getSourceJobId())));
+        assertTrue(result.checkedSources().isEmpty());
+    }
 }

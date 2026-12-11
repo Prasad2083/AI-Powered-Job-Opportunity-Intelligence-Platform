@@ -53,10 +53,13 @@ public class ResumeController {
     }
 
     @PutMapping("/{id}/text")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<Map<String,Object>> updateText(@PathVariable Long id, @RequestBody Map<String,String> body, Authentication authentication) {
-        Long uid=users.findByUsername(authentication.getName()).orElseThrow().getId();
-        String text=java.util.Objects.toString(body.get("text"),"").trim();
-        if(text.isBlank() || text.length()>100000) return ResponseEntity.badRequest().build();
+        String raw = java.util.Objects.toString(body.get("text"), "");
+        if (raw.indexOf(0) >= 0 || raw.length() > 100000 || raw.isBlank()) return ResponseEntity.badRequest().build();
+        String text = raw.trim();
+        // Serialize edits with upload and primary selection to avoid stale entity writes.
+        Long uid=users.lockByUsername(authentication.getName()).orElseThrow().getId();
         var resume=resumeRepository.findById(id).filter(r -> r.getUserId().equals(uid));
         if(resume.isEmpty()) return ResponseEntity.notFound().build();
         Resume r=resume.get();
