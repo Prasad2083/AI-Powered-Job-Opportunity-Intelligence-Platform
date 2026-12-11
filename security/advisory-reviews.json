@@ -29,6 +29,20 @@
         "@org.springframework.stereotype.Controller",
         "ModelAndView"
       ]
+    },
+    {
+      "id": "GHSA-549f-4rpc-3rw9",
+      "package": "org.springframework:spring-web",
+      "version": "6.2.19",
+      "status": "not_affected",
+      "review_until": "2027-01-10",
+      "reason": "Reviewed 2026-12-11: the advisory requires HTML-escaped binding Errors rendered using no-argument field-error accessors. The REST exception handler instead filters getAllErrors() into FieldError objects and returns JSON; React renders error text, not raw HTML. No patched public 6.2.x version listed at review. Reassess before adding HTML rendering. This is an applicability review, not a dependency patch.",
+      "forbidden_source_patterns": [
+        "getFieldErrors()",
+        "getFieldError()",
+        "EscapedErrors",
+        "htmlEscape"
+      ]
     }
   ]
 }

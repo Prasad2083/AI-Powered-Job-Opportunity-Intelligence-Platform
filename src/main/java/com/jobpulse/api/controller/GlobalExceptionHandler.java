@@ -44,9 +44,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex, WebRequest request) {
         Map<String, String> fieldErrors = new HashMap<>();
-        ex.getBindingResult().getFieldErrors().forEach(error ->
-            fieldErrors.put(error.getField(), error.getDefaultMessage())
-        );
+        // Return JSON field errors without using no-argument field-error accessors.
+        ex.getBindingResult().getAllErrors().stream()
+            .filter(org.springframework.validation.FieldError.class::isInstance)
+            .map(org.springframework.validation.FieldError.class::cast)
+            .forEach(error -> fieldErrors.put(error.getField(), error.getDefaultMessage()));
 
         ErrorResponse error = new ErrorResponse(
             "VALIDATION_ERROR",

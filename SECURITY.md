@@ -34,10 +34,11 @@ Latest-request preview handling and save-time mutation guards prevent in-page re
 
 The original resolved Maven scan had 36 affected packages. Spring Boot 3.5.16 plus supported patch overrides for Tomcat, PostgreSQL JDBC, Jackson, Log4j API and Commons Lang, updated PDFBox/POI/Commons IO, and removal of unused WebFlux reduced actionable findings to zero in the completed OSV scan. Frontend npm audit reports zero after Vite/test-tool upgrades.
 
-Two advisories still affect the selected Spring MVC version but require features this REST application does not use:
+Three advisories still affect the selected Spring MVC version but require features this REST application does not use:
 
 - `GHSA-j9f9-w8pj-32f8`: SSE fragment rendering.
 - `GHSA-pc63-qcmh-9cmg`: XSLT view rendering with implicit wildcard view names.
+- `GHSA-549f-4rpc-3rw9` (Spring Web): HTML-escaped binding errors rendered through no-argument field-error accessors. The REST exception handler now filters all errors into field errors for JSON rather than using the affected accessors; the React UI renders text.
 
 They are **not patched or erased from reports**. [Version-specific reviews](security/advisory-reviews.json) document non-applicability, were re-reviewed against the current advisory descriptions and Java source on 2026-12-11, expire on 2027-01-10 and fail when relevant source patterns appear. Review again when upgrading Spring or adding any view/streaming support. `scripts/audit-maven.py` fails on new/unreviewed advisories or scanner failure. This is applicability triage, not a claim that every dependency has zero published advisories.
 
