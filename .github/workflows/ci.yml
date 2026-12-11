@@ -89,3 +89,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash -n start-mac.sh
+  portfolio-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci
+      - run: npm --prefix public-demo test
+      - run: cd frontend && npx playwright install chromium
+      - name: Standalone public demo browser and privacy checks (fixture feeds)
+        run: node public-demo/browser.test.mjs

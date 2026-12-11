@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {profiles,rank,draftFor,sources,parseListings,getListings} from "./model.js";
+test("rank is transparent and profile-specific",()=>{assert.equal(rank(profiles[0])[0].score,80);assert.equal(rank(profiles[1])[0].id,"ui");assert.deepEqual(rank(profiles[0])[0].missing,["Leadership"]);});
+test("draft keeps source facts and excludes unsupported qualification",()=>{const job=rank(profiles[0])[0],draft=draftFor(profiles[0],job);assert.ok(profiles[0].lines.every(l=>draft.includes(l)));assert.ok(!draft.includes("Leadership"));});
+test("parser rejects untrusted hosts, unsafe schemes and malformed data",()=>{const sample={jobs:[{title:"Valid",absolute_url:"https://canonical.com/careers/1"},{title:"Unsafe",absolute_url:"javascript:alert(1)"},{title:"Wrong",absolute_url:"https://evil.example/job"},{title:"Credentials",absolute_url:"https://x:y@canonical.com/careers/2"},null]};assert.equal(parseListings(sources[0],sample).length,1);assert.throws(()=>parseListings(sources[0],{}));});
+test("live requests omit credentials and fail closed",async()=>{const result=await getListings(sources[1],async(url,opts)=>{assert.equal(url,sources[1].url);assert.equal(opts.credentials,"omit");assert.equal(opts.redirect,"error");return {ok:true,json:async()=>[{text:"Role",hostedUrl:"https://jobs.lever.co/caseware/1"}]};});assert.equal(result.length,1);await assert.rejects(getListings(sources[0],async()=>({ok:false})));});
