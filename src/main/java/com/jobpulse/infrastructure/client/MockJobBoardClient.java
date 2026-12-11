@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Mock client that simulates fetching jobs from external job boards
@@ -31,7 +30,7 @@ public class MockJobBoardClient {
         List<ExternalJob> list = new ArrayList<>();
 
         ExternalJob j1 = new ExternalJob();
-        j1.externalId = "mock-" + UUID.randomUUID();
+        j1.externalId = "mock-backend-engineer";
         j1.title = "Software Engineer - Backend";
         j1.company = "Acme Corp";
         j1.location = "Remote";
@@ -42,7 +41,7 @@ public class MockJobBoardClient {
         list.add(j1);
 
         ExternalJob j2 = new ExternalJob();
-        j2.externalId = "mock-" + UUID.randomUUID();
+        j2.externalId = "mock-frontend-engineer";
         j2.title = "Frontend Engineer";
         j2.company = "Beta LLC";
         j2.location = "New York, NY";
@@ -56,10 +55,9 @@ public class MockJobBoardClient {
     }
 
     /**
-     * Simulate applying to a job. Returns true if simulated success.
+     * Mock applications are deliberately unsupported.
      */
     public boolean apply(Job job, Resume resume) {
-        // Simulate network latency and success
         throw new UnsupportedOperationException("Mock client cannot submit applications");
     }
 }

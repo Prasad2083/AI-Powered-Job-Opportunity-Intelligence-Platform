@@ -51,4 +51,14 @@ class JobIngestionServiceTest {
         verify(jobs).saveAndFlush(argThat(job -> "MOCK".equals(job.getSource().getName()) && "mock-1".equals(job.getSourceJobId())));
         assertTrue(result.checkedSources().isEmpty());
     }
+    @Test void actualMockClientUsesStableDistinctIdsAndCannotSubmit() {
+        var client=new MockJobBoardClient();
+        var first=client.fetchJobs();
+        var second=client.fetchJobs();
+        assertFalse(first.isEmpty());
+        assertEquals(first.stream().map(j->j.externalId).toList(),second.stream().map(j->j.externalId).toList());
+        assertEquals(first.size(),first.stream().map(j->j.externalId).distinct().count());
+        assertTrue(first.stream().allMatch(j->"MOCK".equals(j.source)));
+        assertThrows(UnsupportedOperationException.class,()->client.apply(new Job(),new Resume()));
+    }
 }
