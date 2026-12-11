@@ -39,7 +39,7 @@ Two advisories still affect the selected Spring MVC version but require features
 - `GHSA-j9f9-w8pj-32f8`: SSE fragment rendering.
 - `GHSA-pc63-qcmh-9cmg`: XSLT view rendering with implicit wildcard view names.
 
-They are **not patched or erased from reports**. [Version-specific reviews](security/advisory-reviews.json) document non-applicability, expire on 2026-11-28 and fail when relevant source patterns appear. Review again when upgrading Spring or adding any view/streaming support. `scripts/audit-maven.py` fails on new/unreviewed advisories or scanner failure. This is applicability triage, not a claim that every dependency has zero published advisories.
+They are **not patched or erased from reports**. [Version-specific reviews](security/advisory-reviews.json) document non-applicability, were re-reviewed against the current advisory descriptions and Java source on 2026-12-11, expire on 2027-01-10 and fail when relevant source patterns appear. Review again when upgrading Spring or adding any view/streaming support. `scripts/audit-maven.py` fails on new/unreviewed advisories or scanner failure. This is applicability triage, not a claim that every dependency has zero published advisories.
 
 ## Remaining gates
 
